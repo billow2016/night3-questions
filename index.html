@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>睡前三问 · 9.5分日记</title>
+<style>
+:root {
+  --bg: #faf8f5; --card: #ffffff; --text: #2c2c2c;
+  --text-secondary: #6b6b6b; --text-muted: #999999;
+  --accent: #b8860b; --accent-light: #f5e6c8; --accent-dark: #8b6914;
+  --border: #e8e4de; --radius: 12px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: var(--font); background: var(--bg); color: var(--text);
+  line-height: 1.7; -webkit-font-smoothing: antialiased; padding-bottom: 60px;
+}
+.app-header {
+  background: var(--card); border-bottom: 1px solid var(--border);
+  padding: 16px 20px; position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(12px); background: rgba(255,255,255,0.92);
+}
+.header-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.app-title { font-size: 18px; font-weight: 700; color: var(--text); }
+.app-title .accent { color: var(--accent); }
+.header-actions { display: flex; gap: 8px; }
+.header-btn {
+  background: none; border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 12px; font-size: 13px; color: var(--text-secondary);
+  cursor: pointer; font-family: var(--font);
+}
+.header-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+.container { max-width: 680px; margin: 0 auto; padding: 24px 20px; }
+.context-bar {
+  background: var(--card); border-radius: var(--radius); padding: 14px 18px;
+  margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  border-left: 3px solid var(--accent); font-size: 13px; color: var(--text-secondary);
+}
+.context-bar strong { color: var(--text); }
+.date-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; padding: 12px 16px;
+  background: var(--card); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.date-nav-date { font-size: 17px; font-weight: 600; flex: 1; text-align: center; }
+.date-nav-date .weekday { font-size: 13px; font-weight: 400; color: var(--text-muted); margin-left: 8px; }
+.date-nav-btn {
+  background: none; border: 1px solid var(--border); border-radius: 8px;
+  width: 36px; height: 36px; cursor: pointer; font-size: 18px; color: var(--text-secondary); font-family: var(--font);
+}
+.date-nav-btn:hover { background: var(--accent-light); border-color: var(--accent); }
+.date-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Form - always visible */
+.form-section {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.form-label { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.form-label .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px;
+}
+.form-label .hint { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.form-textarea {
+  width: 100%; min-height: 80px; padding: 10px 14px;
+  border: 1px solid var(--border); border-radius: 8px; font-size: 14px; line-height: 1.7;
+  font-family: var(--font); color: var(--text); background: var(--bg); resize: vertical; margin-top: 6px;
+}
+.form-textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(184,134,11,0.1); }
+.btn-primary {
+  width: 100%; padding: 14px; border: none; border-radius: var(--radius);
+  background: var(--accent); color: #fff; font-size: 16px; font-weight: 600;
+  cursor: pointer; font-family: var(--font); margin-bottom: 8px;
+}
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-secondary {
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--card); color: var(--text-secondary); font-size: 13px;
+  cursor: pointer; font-family: var(--font);
+}
+.btn-secondary:hover { background: var(--bg); border-color: var(--accent); color: var(--accent-dark); }
+
+/* Entry display */
+.entry-card {
+  background: var(--card); border-radius: var(--radius); padding: 16px 20px;
+  margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.entry-card-title {
+  font-size: 14px; font-weight: 600; color: var(--accent);
+  margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid var(--accent-light);
+}
+.entry-content { font-size: 14px; line-height: 1.8; color: var(--text); white-space: pre-wrap; }
+
+/* Review */
+.review-section { margin-top: 16px; }
+.review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.review-header h3 { font-size: 15px; color: var(--accent-dark); }
+.review-gen-btn {
+  background: none; border: 1px solid var(--border); border-radius: 6px;
+  padding: 4px 10px; font-size: 12px; color: var(--text-muted); cursor: pointer; font-family: var(--font);
+}
+.review-gen-btn:hover { background: var(--accent-light); color: var(--accent-dark); }
+.review-group {
+  background: linear-gradient(135deg, #fdfbf7 0%, #f8f4ec 100%);
+  border-radius: var(--radius); border-left: 3px solid var(--accent);
+  overflow: hidden;
+}
+.review-card { padding: 16px 20px; }
+.review-card.first { padding-top: 20px; }
+.review-card.last { padding-bottom: 20px; }
+.review-card .body { font-size: 14px; line-height: 1.9; color: var(--text); }
+.review-card .body strong { color: #a0522d; font-weight: 700; }
+.review-card .body em { color: var(--text-secondary); }
+.review-loading { text-align: center; padding: 24px; color: var(--text-muted); font-size: 14px; }
+.review-empty { text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px; }
+
+/* History modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; }
+.modal-overlay.active { display: flex; align-items: flex-start; justify-content: center; padding-top: 60px; }
+.modal {
+  background: var(--card); border-radius: var(--radius); width: 90%; max-width: 600px;
+  max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card);
+}
+.modal-body { padding: 12px 20px 20px; }
+.history-item { padding: 14px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.history-item:last-child { border-bottom: none; }
+.history-item-date { font-size: 13px; font-weight: 600; color: var(--text); }
+.history-item-preview { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: #fff; padding: 10px 20px; border-radius: 8px;
+  font-size: 14px; opacity: 0; transition: all 0.3s; z-index: 300; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Settings */
+.settings-section { margin-top: 24px; padding: 16px 20px; background: var(--card); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.settings-section h4 { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; }
+.settings-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Actions row */
+.action-row { display: flex; gap: 8px; margin: 12px 0; }
+.action-row .btn-secondary { flex: 1; text-align: center; }
+
+/* Status badge */
+.status-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 10px;
+  font-size: 11px; font-weight: 500; margin-left: 8px;
+}
+.status-badge.saved { background: #e8f5e9; color: #2e7d32; }
+.status-badge.empty { background: #f5f5f5; color: #999; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.3s ease-out; }
+
+@media (max-width: 480px) {
+  .container { padding: 16px 12px; }
+  .form-section { padding: 14px; }
+  .entry-card { padding: 14px; }
+  .review-card { padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="app-title">睡前三问<span class="accent"> &middot; 9.5</span></div>
+    <div class="header-actions">
+      <button class="header-btn" onclick="openHistory()">日记</button>
+      <button class="header-btn" onclick="goToday()">今天</button>
+    </div>
+  </div>
+</header>
+
+<div class="container" id="app">
+
+  <div class="context-bar">
+    <strong>张振波 &middot; 10年跃迁计划</strong> &mdash;
+    每晚三问：学&middot;错&middot;做，每日迭代。
+  </div>
+
+  <!-- Date Navigation -->
+  <div class="date-nav">
+    <button class="date-nav-btn" onclick="changeDay(-1)">&lsaquo;</button>
+    <div class="date-nav-date">
+      <span id="displayDate"></span>
+      <span class="weekday" id="displayWeekday"></span>
+      <span class="status-badge" id="statusBadge">空</span>
+    </div>
+    <button class="date-nav-btn" onclick="changeDay(1)">&rsaquo;</button>
+  </div>
+
+  <!-- ENTRY FORM - always visible -->
+  <div id="entryForm">
+    <div class="form-section">
+      <div class="form-label"><span class="num">1</span> 今天学到了什么 <span class="hint">新知 &middot; 洞察 &middot; 启发</span></div>
+      <textarea class="form-textarea" id="inputLearned" placeholder="1、..." rows="3"></textarea>
+    </div>
+    <div class="form-section">
+      <div class="form-label"><span class="num">2</span> 今天做错了什么 <span class="hint">反思 &middot; 改进 &middot; 教训</span></div>
+      <textarea class="form-textarea" id="inputMistakes" placeholder="1、..." rows="3"></textarea>
+    </div>
+    <div class="form-section">
+      <div class="form-label"><span class="num">3</span> 明天最重要的 1 件事 <span class="hint">聚焦 &middot; 杠杆 &middot; 必达</span></div>
+      <textarea class="form-textarea" id="inputPriority" placeholder="1、..." rows="2"></textarea>
+    </div>
+    <button class="btn-primary" onclick="saveEntry()">保存今天的记录</button>
+  </div>
+
+  <!-- ENTRY DISPLAY -->
+  <div id="entryDisplay" style="display:none">
+    <div class="entry-card fade-in">
+      <div class="entry-card-title">今天学到了什么</div>
+      <div class="entry-content" id="viewLearned"></div>
+    </div>
+    <div class="entry-card fade-in">
+      <div class="entry-card-title">今天做错了什么</div>
+      <div class="entry-content" id="viewMistakes"></div>
+    </div>
+    <div class="entry-card fade-in">
+      <div class="entry-card-title">明天最重要的 1 件事</div>
+      <div class="entry-content" id="viewPriority"></div>
+    </div>
+
+    <!-- Review Section -->
+    <div class="review-section" id="reviewSection">
+      <div class="review-header">
+        <h3>9.5 分点评</h3>
+        <button class="review-gen-btn" onclick="generateReview()">重新生成</button>
+      </div>
+      <div id="reviewContent"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-row">
+      <button class="btn-secondary" onclick="editEntry()">编辑</button>
+      <button class="btn-secondary" onclick="deleteEntry()">删除</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="settings-section" style="margin-top:32px">
+    <h4>数据管理</h4>
+    <div class="settings-row" style="margin-bottom:10px">
+      <button class="btn-secondary" onclick="exportData()">导出 JSON</button>
+      <button class="btn-secondary" onclick="document.getElementById('importFile').click()">导入 JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn-secondary" onclick="clearAllData()">清空</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted)" id="statusLine"></div>
+  </div>
+</div>
+
+<!-- History modal -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>日记历史</h3>
+      <button style="background:none;border:none;font-size:20px;cursor:pointer" onclick="closeHistory()">&times;</button>
+    </div>
+    <div class="modal-body" id="historyList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== STATE ====================
+var STORAGE_KEY = 'night3_entries_v2';
+var currentDate = new Date();
+var entries = {};
+var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+// ==================== CORE ====================
+function fmt(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function key(d) { return fmt(d); }
+function isToday(d) { var t=new Date(); return d.getFullYear()===t.getFullYear() && d.getMonth()===t.getMonth() && d.getDate()===t.getDate(); }
+function load() { try { var d=localStorage.getItem(STORAGE_KEY); entries=d?JSON.parse(d):{}; } catch(e){entries={};} }
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+function getE(d) { return entries[key(d)] || null; }
+
+function updateView() {
+  var ds = fmt(currentDate);
+  var elDate = document.getElementById('displayDate');
+  var elWeekday = document.getElementById('displayWeekday');
+  var entry = getE(currentDate);
+  elDate.textContent = ds;
+  elWeekday.textContent = '周' + WEEKDAYS[currentDate.getDay()];
+  document.getElementById('statusBadge').textContent = entry ? '已保存' : '空';
+  document.getElementById('statusBadge').className = 'status-badge ' + (entry ? 'saved' : 'empty');
+
+  if (entry) {
+    document.getElementById('entryDisplay').style.display = 'block';
+    document.getElementById('viewLearned').textContent = entry.learned || '(未记录)';
+    document.getElementById('viewMistakes').textContent = entry.mistakes || '(未记录)';
+    document.getElementById('viewPriority').textContent = entry.tomorrow_priority || '(未记录)';
+    renderReview(entry);
+    document.getElementById('inputLearned').value = '';
+    document.getElementById('inputMistakes').value = '';
+    document.getElementById('inputPriority').value = '';
+  } else {
+    document.getElementById('entryDisplay').style.display = 'none';
+  }
+  checkApiStatus();
+}
+
+function renderReview(entry) {
+  var el = document.getElementById('reviewContent');
+  var hasApi = localStorage.getItem('anthropic_api_key');
+  if (entry && entry.review) {
+    var text = entry.review.full_text;
+    // Backward compat: old data has three separate parts
+    if (!text && entry.review.comment) {
+      text = '';
+      if (entry.review.comment) text += '**1. 今日点评**\n\n' + entry.review.comment + '\n\n';
+      if (entry.review.perspective) text += '**2. 9.5分视角**\n\n' + entry.review.perspective + '\n\n';
+      if (entry.review.tomorrow_advice) text += '**3. 明日建议**\n\n' + entry.review.tomorrow_advice;
+    }
+    if (text) {
+      el.innerHTML = '<div class="review-group fade-in"><div class="review-card first last"><div class="body">' + md(text) + '</div></div></div>';
+    } else {
+      el.innerHTML = '<div class="review-empty">' + (hasApi ? '点击「重新生成」' : '配置 API Key 后可获取 AI 点评') + '</div>';
+    }
+  } else {
+    el.innerHTML = '<div class="review-empty">' +
+      (hasApi ? '点击下方「重新生成」获取 9.5 分 AI 点评' : '配置 API Key 后可获取 AI 点评（自动读取 Claude 配置）') +
+      '</div>';
+  }
+}
+
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function md(s) {
+  if (!s) return '';
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^- (.+)$/gm, '<span style="display:block;padding-left:1em;text-indent:-0.7em">&bull; $1</span>')
+    .replace(/\n/g, '<br>');
+}
+
+// ==================== API / SETTINGS ====================
+function checkApiStatus() {
+  var key = localStorage.getItem('anthropic_api_key');
+  var el = document.getElementById('statusLine');
+  if (key && key.length > 8) {
+    var source = localStorage.getItem('anthropic_key_source') === 'claude_settings' ? ' (自动读取)' : '';
+    var model = localStorage.getItem('anthropic_model') || '';
+    el.innerHTML = 'API ' + key.slice(0,8) + '...' + ' 已配置' + source + (model ? ' &middot; ' + model : '');
+  } else {
+    el.innerHTML = '未配置 API Key。通过 Claude 本地服务启动可自动读取。';
+  }
+}
+
+// ==================== CRUD ====================
+function saveEntry() {
+  var learned = document.getElementById('inputLearned').value.trim();
+  var mistakes = document.getElementById('inputMistakes').value.trim();
+  var priority = document.getElementById('inputPriority').value.trim();
+  if (!learned && !mistakes && !priority) { toast('请至少填写一项'); return; }
+  var k = key(currentDate);
+  if (!entries[k]) entries[k] = { learned:'', mistakes:'', tomorrow_priority:'', review:null, createdAt:Date.now(), updatedAt:Date.now() };
+  entries[k].learned = learned;
+  entries[k].mistakes = mistakes;
+  entries[k].tomorrow_priority = priority;
+  entries[k].updatedAt = Date.now();
+  save();
+  toast('已保存');
+  updateView();
+  // Auto-generate review
+  generateReview(true);
+}
+
+function editEntry() {
+  var entry = getE(currentDate);
+  if (!entry) return;
+  document.getElementById('inputLearned').value = entry.learned || '';
+  document.getElementById('inputMistakes').value = entry.mistakes || '';
+  document.getElementById('inputPriority').value = entry.tomorrow_priority || '';
+  document.getElementById('entryDisplay').style.display = 'none';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function deleteEntry() {
+  if (!confirm('确定删除今天的记录吗？')) return;
+  delete entries[key(currentDate)];
+  save();
+  toast('已删除');
+  updateView();
+}
+
+// ==================== REVIEW ENGINE ====================
+async function generateReview(silent) {
+  silent = silent || false;
+  var entry = getE(currentDate);
+  if (!entry) { if (!silent) toast('请先保存今天的记录'); return; }
+
+  document.getElementById('reviewContent').innerHTML = '<div class="review-loading">AI 正在分析今天的记录...</div>';
+
+  var apiKey = localStorage.getItem('anthropic_api_key');
+  if (apiKey && apiKey.length > 8) {
+    var review = await callAI(entry);
+    if (review) {
+      if (!entry.review) entry.review = {};
+      entry.review.full_text = review.full_text;
+      entry.updatedAt = Date.now();
+      save();
+      if (!silent) toast('AI 点评完成');
+      updateView();
+      return;
+    }
+  }
+
+  // Fallback template
+  if (!entry.review) entry.review = {};
+  entry.review.full_text = '今天记录了 ' + (entry.learned||'').split('\n').filter(function(l){return l.trim();}).length + ' 条学习内容。\n\n配置 API Key 后可获取 9.5 分 AI 视角分析。';
+  entry.updatedAt = Date.now();
+  save();
+  if (!silent) toast('模板点评已生成');
+  updateView();
+}
+
+async function callAI(entry) {
+  var apiKey = localStorage.getItem('anthropic_api_key');
+  if (!apiKey || apiKey.length < 8) return null;
+
+  var apiUrl = localStorage.getItem('anthropic_api_url') || 'https://api.anthropic.com/v1/messages';
+  var model = localStorage.getItem('anthropic_model') || 'claude-sonnet-4-20250514';
+
+  var prompt = '你是一个9.5分视角的日常复盘教练。用户是张振波，正在从优秀工程师向创始人转型。\n\n';
+  prompt += '他的10年跃迁计划第一程任务：ROS2入门、Isaac Sim跑通demo、读具身智能论文、数字人副业启动MVP。\n\n';
+  prompt += '用户今天的三条记录：\n';
+  prompt += '【学到了什么】' + (entry.learned||'无') + '\n';
+  prompt += '【做错了什么】' + (entry.mistakes||'无') + '\n';
+  prompt += '【明天最重要1件事】' + (entry.tomorrow_priority||'无') + '\n\n';
+  prompt += '请给出三部分点评：\n';
+  prompt += '1. 今日点评：先说好的（引用原文），再指问题（特别指出与10年计划脱节的地方）。用9.5分维度分析。\n';
+  prompt += '2. 9.5分视角：如果9.5分的人过这样一天会怎么处理？要具体场景。\n';
+  prompt += '3. 明日建议：具体行动，至少包含一个与10年计划相关的微动作。\n';
+  prompt += '风格：直接、坦诚、犀利但有温度。不说鸡汤。控制在500字以内。';
+
+  try {
+    var resp = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'x-api-key':apiKey, 'anthropic-version':'2023-06-01' },
+      body: JSON.stringify({
+        model: model,
+        max_tokens: 1500,
+        temperature: 0.7,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!resp.ok) { var errText=await resp.text(); throw new Error(errText.substring(0,200)); }
+    var data = await resp.json();
+    // Find the text block (skip thinking blocks)
+    var text = '';
+    for (var i = 0; i < data.content.length; i++) {
+      if (data.content[i].type === 'text') {
+        text = data.content[i].text;
+        break;
+      }
+    }
+    if (!text) { throw new Error('API 返回中没有 text 块'); }
+
+    // Don't split — keep full text for natural markdown rendering
+    return { full_text: text };
+  } catch(e) {
+    console.error('API Error:', e);
+    toast('API 调用失败: ' + e.message);
+    return null;
+  }
+}
+
+// ==================== NAVIGATION ====================
+function changeDay(delta) {
+  var nd = new Date(currentDate);
+  nd.setDate(nd.getDate() + delta);
+  if (nd > new Date()) return;
+  currentDate = nd;
+  updateView();
+}
+
+function goToday() { currentDate = new Date(); updateView(); }
+
+// ==================== HISTORY ====================
+function openHistory() {
+  var modal = document.getElementById('historyModal');
+  var list = document.getElementById('historyList');
+  modal.classList.add('active');
+  var sorted = Object.entries(entries).sort(function(a,b){return b[0].localeCompare(a[0]);});
+  if (sorted.length === 0) {
+    list.innerHTML = '<div style="padding:40px 20px;text-align:center;color:var(--text-muted)">还没有记录</div>';
+  } else {
+    list.innerHTML = sorted.map(function(item){
+      return '<div class="history-item" onclick="jumpDate(\''+item[0]+'\')">' +
+        '<div class="history-item-date">'+item[0]+'</div>' +
+        '<div class="history-item-preview">' + (item[1].learned ? item[1].learned.substring(0,60) : '(空)') + '</div></div>';
+    }).join('');
+  }
+}
+function closeHistory() { document.getElementById('historyModal').classList.remove('active'); }
+function jumpDate(d) { closeHistory(); currentDate=new Date(d+'T00:00:00'); updateView(); }
+document.getElementById('historyModal').addEventListener('click',function(e){if(e.target===this)closeHistory();});
+
+// ==================== DATA MGMT ====================
+function exportData() {
+  var blob = new Blob([JSON.stringify(entries,null,2)], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href=url; a.download='睡前三问_'+fmt(new Date())+'.json';
+  a.click(); URL.revokeObjectURL(url); toast('已导出');
+}
+function importData(event) {
+  var file = event.target.files[0]; if (!file) return;
+  var r = new FileReader();
+  r.onload = function(e){
+    try {
+      var data = JSON.parse(e.target.result);
+      if (confirm('合并到现有数据？（取消=覆盖）')) { for(var k in data) entries[k]=data[k]; }
+      else { entries = data; }
+      save(); toast('已导入'); updateView();
+    } catch(e) { toast('文件格式错误'); }
+  };
+  r.readAsText(file); event.target.value='';
+}
+function clearAllData() {
+  if (!confirm('确定清空所有数据吗？')) return;
+  if (!confirm('再次确认，不可恢复。')) return;
+  entries={}; save(); updateView(); toast('已清空');
+}
+
+// ==================== TOAST ====================
+function toast(msg) {
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer=setTimeout(function(){t.classList.remove('show');},2000);
+}
+
+// ==================== KEYBOARD ====================
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey&&e.key==='s'){e.preventDefault();saveEntry();}
+  if(e.key==='Escape')closeHistory();
+});
+
+// ==================== INIT ====================
+load();
+
+// Seed example data for yesterday
+var yk = fmt(new Date(Date.now() - 86400000));
+if (!entries[yk]) {
+  entries[yk] = {
+    learned: '1、人脸比对协议沟通，对方最后总结代办事项这点很好\n2、开始跑步\n3、清晰的认识到，自己说话内容没有价值',
+    mistakes: '1、刷短视频了，睡觉晚\n2、预约医生，但没有看对方备注工作时间，没有成功；做事要准备\n3、人脸比对协议不熟悉，要先搭建双侧的模拟器，再做移植，最后在加业务。分步骤实现，排查问题就快',
+    tomorrow_priority: '1、预约手术\n2、人脸识别协议跑通。并整理记录开发需求，后续不断完善。',
+    review: null, createdAt: Date.now()-86400000, updatedAt: Date.now()-86400000
+  };
+}
+save();
+updateView();
+
+// Auto-generate review for yesterday if API key exists
+if (localStorage.getItem('anthropic_api_key') && entries[yk] && !entries[yk].review) {
+  var od = currentDate;
+  currentDate = new Date(Date.now() - 86400000);
+  generateReview(true);
+  currentDate = od;
+  updateView();
+}
+</script>
+</body>
+</html>
