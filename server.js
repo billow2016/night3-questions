@@ -7,6 +7,14 @@ const PORT = process.env.PORT || 3456;
 const SETTINGS_PATH = process.env.HOME + '/.claude/settings.json';
 const HTML_PATH = path.join(__dirname, 'index.html');
 const DATA_FILE = path.join(__dirname, 'data.json');
+const STATIC_FILES = {
+  '/manifest.json': { file: 'manifest.json', type: 'application/manifest+json; charset=utf-8' },
+  '/sw.js': { file: 'sw.js', type: 'application/javascript; charset=utf-8', noCache: true },
+  '/icon-192.png': { file: 'icon-192.png', type: 'image/png' },
+  '/icon-512.png': { file: 'icon-512.png', type: 'image/png' },
+  '/apple-touch-icon.png': { file: 'apple-touch-icon.png', type: 'image/png' },
+  '/favicon.ico': { file: 'icon-192.png', type: 'image/png' }
+};
 
 // ==================== DATA FILE BACKUP ====================
 function readDataFile() {
@@ -161,6 +169,19 @@ const server = http.createServer((req, res) => {
       baseUrl: config.baseUrl,
       model: config.model
     }));
+  }
+  else if (STATIC_FILES[req.url]) {
+    const s = STATIC_FILES[req.url];
+    try {
+      const data = fs.readFileSync(path.join(__dirname, s.file));
+      const headers = { 'Content-Type': s.type };
+      if (s.noCache) headers['Cache-Control'] = 'no-cache';
+      res.writeHead(200, headers);
+      res.end(data);
+    } catch (e) {
+      res.writeHead(404);
+      res.end('Not Found');
+    }
   }
   else {
     res.writeHead(404);

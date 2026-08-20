@@ -1,0 +1,17 @@
+{
+  "name": "睡前三问 · 9.5分日记",
+  "short_name": "睡前三问",
+  "description": "每天睡前 3 条笔记 + AI 点评",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#faf8f5",
+  "background_color": "#faf8f5",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

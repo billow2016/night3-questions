@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>睡前三问 · 9.5分日记</title>
+<meta name="theme-color" content="#faf8f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="睡前三问">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
 <style>
 :root {
   --bg: #faf8f5; --card: #ffffff; --text: #2c2c2c;
@@ -970,6 +978,15 @@ if (localStorage.getItem('anthropic_api_key') && entries[yk] && !entries[yk].rev
   generateReview(true);
   currentDate = od;
   updateView();
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.log('SW 注册失败(需 HTTPS 或 localhost):', err.message);
+    });
+  });
 }
 </script>
 </body>
