@@ -33,6 +33,7 @@ body {
   cursor: pointer; font-family: var(--font);
 }
 .header-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+.header-btn.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
 .container { max-width: 680px; margin: 0 auto; padding: 24px 20px; }
 .context-bar {
   background: var(--card); border-radius: var(--radius); padding: 14px 18px;
@@ -118,19 +119,20 @@ body {
 .review-loading { text-align: center; padding: 24px; color: var(--text-muted); font-size: 14px; }
 .review-empty { text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px; }
 
-/* History modal */
-.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; }
-.modal-overlay.active { display: flex; align-items: flex-start; justify-content: center; padding-top: 60px; }
-.modal {
-  background: var(--card); border-radius: var(--radius); width: 90%; max-width: 600px;
-  max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+/* History inline */
+.history-section { margin-top: 4px; }
+.history-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
 }
-.modal-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card);
+.history-header h3 { font-size: 15px; color: var(--accent-dark); }
+.history-item {
+  padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
+  border-radius: 8px; margin-bottom: 2px;
 }
-.modal-body { padding: 12px 20px 20px; }
-.history-item { padding: 14px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.history-item:hover { background: var(--accent-light); }
+.history-item:last-child { border: none; }
+.history-item-date { font-size: 13px; font-weight: 600; color: var(--text); }
+.history-item-preview { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-item:last-child { border-bottom: none; }
 .history-item-date { font-size: 13px; font-weight: 600; color: var(--text); }
 .history-item-preview { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -160,8 +162,120 @@ body {
 .status-badge.saved { background: #e8f5e9; color: #2e7d32; }
 .status-badge.empty { background: #f5f5f5; color: #999; }
 
+.sync-badge {
+  display: inline-block; padding: 1px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 500; margin-right: 4px;
+}
+.sync-badge.sync-offline { background: #f5f5f5; color: #999; }
+.sync-badge.sync-syncing { background: #e3f2fd; color: #1565c0; }
+.sync-badge.sync-synced { background: #e8f5e9; color: #2e7d32; }
+.sync-badge.sync-error { background: #fbe9e7; color: #c62828; }
+
+/* Chat Widget */
+.chat-fab {
+  position: fixed; bottom: 24px; right: 24px; z-index: 400;
+  width: 56px; height: 56px; border-radius: 50%; background: var(--accent);
+  color: #fff; border: none; cursor: pointer; font-size: 24px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2); display: flex;
+  align-items: center; justify-content: center; transition: transform 0.2s, box-shadow 0.2s;
+}
+.chat-fab:hover { transform: scale(1.06); box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
+.chat-fab.has-unread::after {
+  content: ''; position: absolute; top: 6px; right: 6px;
+  width: 10px; height: 10px; border-radius: 50%; background: #e53935;
+}
+.chat-panel {
+  position: fixed; bottom: 92px; right: 24px; z-index: 401;
+  width: 380px; max-width: calc(100vw - 48px); height: 520px;
+  max-height: calc(100vh - 140px); background: var(--card);
+  border-radius: 16px; box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+  display: none; flex-direction: column; overflow: hidden;
+}
+.chat-panel.open { display: flex; animation: chatSlideIn 0.25s ease-out; }
+@keyframes chatSlideIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chat-header {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(135deg, #fdfbf7 0%, #f8f4ec 100%);
+}
+.chat-header-title { font-size: 15px; font-weight: 600; }
+.chat-header-sub { font-size: 11px; color: var(--text-muted); }
+.chat-close {
+  background: none; border: none; font-size: 20px; cursor: pointer;
+  color: var(--text-muted); padding: 2px 6px;
+}
+.chat-close:hover { color: var(--text); }
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.chat-msg {
+  max-width: 85%; padding: 10px 14px; border-radius: 14px;
+  font-size: 13px; line-height: 1.65; white-space: pre-wrap;
+  word-break: break-word;
+}
+.chat-msg.user {
+  align-self: flex-end; background: var(--accent-light);
+  border-bottom-right-radius: 4px; color: var(--text);
+}
+.chat-msg.assistant {
+  align-self: flex-start; background: var(--bg);
+  border-bottom-left-radius: 4px;
+}
+.chat-msg.assistant strong { color: #a0522d; }
+.chat-msg .time {
+  font-size: 10px; color: var(--text-muted); margin-top: 4px;
+  display: block; text-align: right;
+}
+.chat-typing {
+  align-self: flex-start; padding: 10px 14px; font-size: 13px;
+  color: var(--text-muted); display: none;
+}
+.chat-typing.show { display: block; }
+.chat-typing span { animation: chatDot 1.4s infinite both; }
+.chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes chatDot {
+  0%, 80%, 100% { opacity: 0; }
+  40% { opacity: 1; }
+}
+.chat-input-area {
+  padding: 10px 14px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px; align-items: flex-end;
+}
+.chat-input {
+  flex: 1; border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 12px; font-size: 13px; font-family: var(--font);
+  line-height: 1.5; resize: none; min-height: 36px; max-height: 100px;
+  background: var(--bg);
+}
+.chat-input:focus { outline: none; border-color: var(--accent); }
+.chat-send {
+  width: 36px; height: 36px; min-width: 36px; border-radius: 50%;
+  background: var(--accent); color: #fff; border: none; cursor: pointer;
+  font-size: 16px; display: flex; align-items: center; justify-content: center;
+}
+.chat-send:hover { background: var(--accent-dark); }
+.chat-send:disabled { opacity: 0.4; cursor: not-allowed; }
+.chat-empty {
+  text-align: center; color: var(--text-muted); padding: 40px 20px;
+  font-size: 13px; line-height: 1.8;
+}
+
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .fade-in { animation: fadeIn 0.3s ease-out; }
+
+@media (max-width: 480px) {
+  .chat-panel {
+    right: 0; bottom: 0; width: 100%; max-width: 100%;
+    height: 100%; max-height: 100%; border-radius: 0;
+  }
+  .chat-fab { bottom: 16px; right: 16px; }
+}
+
 
 @media (max-width: 480px) {
   .container { padding: 16px 12px; }
@@ -177,7 +291,7 @@ body {
   <div class="header-inner">
     <div class="app-title">睡前三问<span class="accent"> &middot; 9.5</span></div>
     <div class="header-actions">
-      <button class="header-btn" onclick="openHistory()">日记</button>
+      <button class="header-btn" id="btnHistory" onclick="toggleHistory()">日记</button>
       <button class="header-btn" onclick="goToday()">今天</button>
     </div>
   </div>
@@ -249,6 +363,9 @@ body {
     </div>
   </div>
 
+  <!-- History (outside entryDisplay) -->
+  <div id="historyContainer" style="display:none"></div>
+
   <!-- SETTINGS -->
   <div class="settings-section" style="margin-top:32px">
     <h4>数据管理</h4>
@@ -259,17 +376,36 @@ body {
       <button class="btn-secondary" onclick="clearAllData()">清空</button>
     </div>
     <div style="font-size:12px;color:var(--text-muted)" id="statusLine"></div>
+    <div style="margin-top:6px;font-size:12px">
+      <span class="sync-badge sync-offline" id="syncBadge">离线</span>
+      <span style="color:var(--text-muted)">数据自动备份至 data.json</span>
+    </div>
   </div>
 </div>
 
-<!-- History modal -->
-<div class="modal-overlay" id="historyModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>日记历史</h3>
-      <button style="background:none;border:none;font-size:20px;cursor:pointer" onclick="closeHistory()">&times;</button>
+<!-- Chat Widget -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()" title="9.5 教练对话">✦</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <div>
+      <div class="chat-header-title">9.5 教练对话</div>
+      <div class="chat-header-sub">基于你的日记记录提供视角</div>
     </div>
-    <div class="modal-body" id="historyList"></div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-empty">
+      每天写完三问后<br>来这里聊聊今天的进展<br>9.5 分视角帮你发现盲点
+    </div>
+  </div>
+  <div class="chat-typing" id="chatTyping">
+    教练思考中<span>.</span><span>.</span><span>.</span>
+  </div>
+  <div class="chat-input-area">
+    <textarea class="chat-input" id="chatInput" rows="1"
+      placeholder="说说今天的进展或困惑..."
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMessage();}"></textarea>
+    <button class="chat-send" id="chatSendBtn" onclick="sendChatMessage()">↑</button>
   </div>
 </div>
 
@@ -281,36 +417,272 @@ var STORAGE_KEY = 'night3_entries_v2';
 var currentDate = new Date();
 var entries = {};
 var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+var showHistory = false;
+var showForm = true;
 
 // ==================== CORE ====================
 function fmt(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function key(d) { return fmt(d); }
 function isToday(d) { var t=new Date(); return d.getFullYear()===t.getFullYear() && d.getMonth()===t.getMonth() && d.getDate()===t.getDate(); }
 function load() { try { var d=localStorage.getItem(STORAGE_KEY); entries=d?JSON.parse(d):{}; } catch(e){entries={};} }
-function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  syncToServer();
+}
 function getE(d) { return entries[key(d)] || null; }
+
+// ==================== SERVER SYNC ====================
+var syncStatus = 'offline'; // 'offline' | 'syncing' | 'synced' | 'error'
+
+function syncFromServer() {
+  syncStatus = 'syncing';
+  updateSyncBadge();
+  fetch('/api/entries')
+    .then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function(serverData) {
+      if (!serverData || Object.keys(serverData).length === 0) {
+        syncStatus = 'synced';
+        updateSyncBadge();
+        if (Object.keys(entries).length > 0) syncToServer();
+        return;
+      }
+      // Merge: later updatedAt wins
+      var merged = false;
+      Object.keys(serverData).forEach(function(k) {
+        var sv = serverData[k];
+        var lc = entries[k];
+        if (!lc || (sv.updatedAt && (!lc.updatedAt || sv.updatedAt > lc.updatedAt))) {
+          entries[k] = sv;
+          merged = true;
+        }
+      });
+      if (merged) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        toast('从备份恢复了 ' + Object.keys(serverData).length + ' 条记录');
+      }
+      // Push local-only entries to server
+      var localOnly = false;
+      Object.keys(entries).forEach(function(k) {
+        if (!serverData[k]) localOnly = true;
+      });
+      if (localOnly) syncToServer();
+      syncStatus = 'synced';
+      updateSyncBadge();
+      updateView();
+    })
+    .catch(function(e) {
+      console.log('服务器同步: 离线模式 (' + e.message + ')');
+      syncStatus = 'offline';
+      updateSyncBadge();
+    });
+}
+
+function syncToServer() {
+  fetch('/api/entries', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(entries)
+  }).then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.ok) {
+        syncStatus = 'synced';
+      } else {
+        syncStatus = 'error';
+      }
+      updateSyncBadge();
+    })
+    .catch(function() {
+      syncStatus = 'error';
+      updateSyncBadge();
+    });
+}
+
+function updateSyncBadge() {
+  var el = document.getElementById('syncBadge');
+  if (!el) return;
+  var map = {
+    'offline':  { text: '离线',   cls: 'sync-offline'  },
+    'syncing':  { text: '同步中', cls: 'sync-syncing'  },
+    'synced':   { text: '已备份', cls: 'sync-synced'   },
+    'error':    { text: '未备份', cls: 'sync-error'    }
+  };
+  var s = map[syncStatus] || map['offline'];
+  el.textContent = s.text;
+  el.className = 'sync-badge ' + s.cls;
+}
+
+// ==================== CHAT ====================
+var chatOpen = false;
+var chatLoading = false;
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  var panel = document.getElementById('chatPanel');
+  var fab = document.getElementById('chatFab');
+  if (chatOpen) {
+    panel.classList.add('open');
+    fab.style.display = 'none';
+    renderChatMessages();
+    document.getElementById('chatInput').focus();
+  } else {
+    panel.classList.remove('open');
+    fab.style.display = 'flex';
+  }
+}
+
+function getChatMessages() {
+  var k = key(currentDate);
+  var entry = entries[k];
+  return (entry && entry.chat) ? entry.chat : [];
+}
+
+function saveChatMessages(msgs) {
+  var k = key(currentDate);
+  if (!entries[k]) {
+    entries[k] = { learned:'', mistakes:'', tomorrow_priority:'', review:null, createdAt:Date.now(), updatedAt:Date.now() };
+  }
+  entries[k].chat = msgs;
+  entries[k].updatedAt = Date.now();
+  save();
+}
+
+function renderChatMessages() {
+  var el = document.getElementById('chatMessages');
+  var msgs = getChatMessages();
+  if (msgs.length === 0) {
+    el.innerHTML = '<div class="chat-empty">每天写完三问后<br>来这里聊聊今天的进展<br>9.5 分视角帮你发现盲点</div>';
+    return;
+  }
+  var html = '';
+  msgs.forEach(function(m) {
+    var timeStr = m.time ? new Date(m.time).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : '';
+    html += '<div class="chat-msg ' + m.role + '">' + md(m.content) +
+      (timeStr ? '<span class="time">' + timeStr + '</span>' : '') + '</div>';
+  });
+  el.innerHTML = html;
+  el.scrollTop = el.scrollHeight;
+}
+
+function buildChatSystemPrompt() {
+  var todayEntry = entries[key(currentDate)];
+  var parts = [];
+  parts.push('你是张振波的9.5分日常复盘教练。他从优秀工程师向创始人转型，有10年跃迁计划。');
+  parts.push('第一程任务：ROS2入门、Isaac Sim跑通demo、读具身智能论文、数字人副业启动MVP。');
+  parts.push('风格：直接、坦诚、犀利有温度。发现盲点和自欺。不说鸡汤。');
+  if (todayEntry && (todayEntry.learned || todayEntry.mistakes || todayEntry.tomorrow_priority)) {
+    parts.push('\n=== 今天的记录 ===');
+    if (todayEntry.learned) parts.push('【学到了什么】' + todayEntry.learned);
+    if (todayEntry.mistakes) parts.push('【做错了什么】' + todayEntry.mistakes);
+    if (todayEntry.tomorrow_priority) parts.push('【明天最重要的事】' + todayEntry.tomorrow_priority);
+  }
+  var recent = [];
+  for (var i = 1; i <= 7; i++) {
+    var d = new Date(currentDate.getTime() - i * 86400000);
+    var dk = fmt(d); var e = entries[dk];
+    if (e && (e.learned || e.mistakes)) recent.push({ date: dk, entry: e });
+  }
+  if (recent.length > 0) {
+    parts.push('\n=== 最近记录 ===');
+    recent.reverse().forEach(function(item) {
+      var p = (item.entry.learned || '').split('\n')[0] || '';
+      if (p.length > 60) p = p.substring(0, 60) + '...';
+      parts.push(item.date + ': ' + p);
+    });
+  }
+  parts.push('\n基于以上日记与用户对话。脱节就指出来，停滞就提醒。200字以内。');
+  return parts.join('\n');
+}
+
+async function sendChatMessage() {
+  if (chatLoading) return;
+  var input = document.getElementById('chatInput');
+  var text = input.value.trim();
+  if (!text) return;
+
+  var msgs = getChatMessages();
+  msgs.push({ role: 'user', content: text, time: Date.now() });
+  saveChatMessages(msgs);
+  input.value = '';
+  renderChatMessages();
+
+  chatLoading = true;
+  document.getElementById('chatTyping').classList.add('show');
+  document.getElementById('chatSendBtn').disabled = true;
+  document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+
+  var apiKey = localStorage.getItem('anthropic_api_key');
+  var apiUrl = localStorage.getItem('anthropic_api_url') || 'https://api.anthropic.com/v1/messages';
+  var model = localStorage.getItem('anthropic_model') || 'claude-sonnet-4-20250514';
+
+  var prompt = buildChatSystemPrompt() + '\n\n---\n用户说：' + text;
+  var recentMsgs = msgs.slice(-11, -1);
+  if (recentMsgs.length > 0) {
+    prompt += '\n\n对话历史：';
+    recentMsgs.forEach(function(m) {
+      prompt += '\n' + (m.role === 'user' ? '用户' : '教练') + '：' + m.content;
+    });
+  }
+
+  try {
+    var resp = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'x-api-key':apiKey, 'anthropic-version':'2023-06-01' },
+      body: JSON.stringify({ model: model, max_tokens: 800, temperature: 0.7, messages: [{ role: 'user', content: prompt }] })
+    });
+    if (!resp.ok) { var et = await resp.text(); throw new Error(et.substring(0, 200)); }
+    var data = await resp.json();
+    var reply = '';
+    for (var j = 0; j < data.content.length; j++) {
+      if (data.content[j].type === 'text') { reply = data.content[j].text; break; }
+    }
+    if (!reply) throw new Error('空回复');
+    msgs.push({ role: 'assistant', content: reply, time: Date.now() });
+  } catch(e) {
+    console.error('Chat Error:', e);
+    msgs.push({ role: 'assistant', content: '抱歉，教练暂时无法回复。请确认服务器已启动且 API Key 已配置。\n（' + e.message + '）', time: Date.now() });
+  }
+  saveChatMessages(msgs);
+  renderChatMessages();
+  chatLoading = false;
+  document.getElementById('chatTyping').classList.remove('show');
+  document.getElementById('chatSendBtn').disabled = false;
+  document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+}
+
 
 function updateView() {
   var ds = fmt(currentDate);
-  var elDate = document.getElementById('displayDate');
-  var elWeekday = document.getElementById('displayWeekday');
   var entry = getE(currentDate);
-  elDate.textContent = ds;
-  elWeekday.textContent = '周' + WEEKDAYS[currentDate.getDay()];
+  document.getElementById('displayDate').textContent = ds;
+  document.getElementById('displayWeekday').textContent = '周' + WEEKDAYS[currentDate.getDay()];
   document.getElementById('statusBadge').textContent = entry ? '已保存' : '空';
   document.getElementById('statusBadge').className = 'status-badge ' + (entry ? 'saved' : 'empty');
+  document.getElementById('btnHistory').className = 'header-btn' + (showHistory ? ' active' : '');
 
-  if (entry) {
-    document.getElementById('entryDisplay').style.display = 'block';
-    document.getElementById('viewLearned').textContent = entry.learned || '(未记录)';
-    document.getElementById('viewMistakes').textContent = entry.mistakes || '(未记录)';
-    document.getElementById('viewPriority').textContent = entry.tomorrow_priority || '(未记录)';
-    renderReview(entry);
-    document.getElementById('inputLearned').value = '';
-    document.getElementById('inputMistakes').value = '';
-    document.getElementById('inputPriority').value = '';
-  } else {
+  if (showHistory) {
+    document.getElementById('entryForm').style.display = 'none';
     document.getElementById('entryDisplay').style.display = 'none';
+    document.getElementById('historyContainer').style.display = 'block';
+    renderHistory();
+  } else {
+    document.getElementById('historyContainer').style.display = 'none';
+    if (entry) {
+      document.getElementById('entryForm').style.display = 'none';
+      document.getElementById('entryDisplay').style.display = 'block';
+      document.getElementById('viewLearned').textContent = entry.learned || '(未记录)';
+      document.getElementById('viewMistakes').textContent = entry.mistakes || '(未记录)';
+      document.getElementById('viewPriority').textContent = entry.tomorrow_priority || '(未记录)';
+      renderReview(entry);
+    } else {
+      document.getElementById('entryForm').style.display = 'block';
+      document.getElementById('entryDisplay').style.display = 'none';
+      document.getElementById('inputLearned').value = '';
+      document.getElementById('inputMistakes').value = '';
+      document.getElementById('inputPriority').value = '';
+    }
   }
   checkApiStatus();
 }
@@ -388,6 +760,7 @@ function editEntry() {
   document.getElementById('inputMistakes').value = entry.mistakes || '';
   document.getElementById('inputPriority').value = entry.tomorrow_priority || '';
   document.getElementById('entryDisplay').style.display = 'none';
+  document.getElementById('entryForm').style.display = 'block';
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
@@ -493,24 +866,41 @@ function changeDay(delta) {
 function goToday() { currentDate = new Date(); updateView(); }
 
 // ==================== HISTORY ====================
+function toggleHistory() {
+  showHistory = !showHistory;
+  updateView();
+}
 function openHistory() {
-  var modal = document.getElementById('historyModal');
-  var list = document.getElementById('historyList');
-  modal.classList.add('active');
+  showHistory = true;
+  updateView();
+}
+function closeHistory() {
+  showHistory = false;
+  updateView();
+}
+function jumpDate(d) {
+  showHistory = false;
+  currentDate = new Date(d + 'T00:00:00');
+  updateView();
+}
+function renderHistory() {
+  var el = document.getElementById('historyContainer');
   var sorted = Object.entries(entries).sort(function(a,b){return b[0].localeCompare(a[0]);});
+  var html = '<div class="history-section fade-in">' +
+    '<div class="history-header"><h3>日记历史</h3>' +
+    '<button class="review-gen-btn" onclick="closeHistory()">关闭</button></div>';
   if (sorted.length === 0) {
-    list.innerHTML = '<div style="padding:40px 20px;text-align:center;color:var(--text-muted)">还没有记录</div>';
+    html += '<div style="padding:40px 20px;text-align:center;color:var(--text-muted)">还没有记录</div>';
   } else {
-    list.innerHTML = sorted.map(function(item){
+    html += sorted.map(function(item){
       return '<div class="history-item" onclick="jumpDate(\''+item[0]+'\')">' +
-        '<div class="history-item-date">'+item[0]+'</div>' +
+        '<div class="history-item-date">' + item[0] + '</div>' +
         '<div class="history-item-preview">' + (item[1].learned ? item[1].learned.substring(0,60) : '(空)') + '</div></div>';
     }).join('');
   }
+  html += '</div>';
+  el.innerHTML = html;
 }
-function closeHistory() { document.getElementById('historyModal').classList.remove('active'); }
-function jumpDate(d) { closeHistory(); currentDate=new Date(d+'T00:00:00'); updateView(); }
-document.getElementById('historyModal').addEventListener('click',function(e){if(e.target===this)closeHistory();});
 
 // ==================== DATA MGMT ====================
 function exportData() {
@@ -548,24 +938,30 @@ function toast(msg) {
 // ==================== KEYBOARD ====================
 document.addEventListener('keydown',function(e){
   if(e.ctrlKey&&e.key==='s'){e.preventDefault();saveEntry();}
-  if(e.key==='Escape')closeHistory();
+  if(e.key==='Escape'&&showHistory){closeHistory();}
+  if(e.key==='Escape'&&chatOpen){toggleChat();}
 });
 
 // ==================== INIT ====================
 load();
 
-// Seed example data for yesterday
+// Seed example data for yesterday (only if no data at all)
 var yk = fmt(new Date(Date.now() - 86400000));
-if (!entries[yk]) {
-  entries[yk] = {
-    learned: '1、人脸比对协议沟通，对方最后总结代办事项这点很好\n2、开始跑步\n3、清晰的认识到，自己说话内容没有价值',
-    mistakes: '1、刷短视频了，睡觉晚\n2、预约医生，但没有看对方备注工作时间，没有成功；做事要准备\n3、人脸比对协议不熟悉，要先搭建双侧的模拟器，再做移植，最后在加业务。分步骤实现，排查问题就快',
-    tomorrow_priority: '1、预约手术\n2、人脸识别协议跑通。并整理记录开发需求，后续不断完善。',
-    review: null, createdAt: Date.now()-86400000, updatedAt: Date.now()-86400000
-  };
+if (Object.keys(entries).length === 0) {
+  if (!entries[yk]) {
+    entries[yk] = {
+      learned: '1、人脸比对协议沟通，对方最后总结代办事项这点很好\n2、开始跑步\n3、清晰的认识到，自己说话内容没有价值',
+      mistakes: '1、刷短视频了，睡觉晚\n2、预约医生，但没有看对方备注工作时间，没有成功；做事要准备\n3、人脸比对协议不熟悉，要先搭建双侧的模拟器，再做移植，最后在加业务。分步骤实现，排查问题就快',
+      tomorrow_priority: '1、预约手术\n2、人脸识别协议跑通。并整理记录开发需求，后续不断完善。',
+      review: null, createdAt: Date.now()-86400000, updatedAt: Date.now()-86400000
+    };
+  }
 }
 save();
 updateView();
+
+// Sync with server backup (async — will merge and re-render)
+syncFromServer();
 
 // Auto-generate review for yesterday if API key exists
 if (localStorage.getItem('anthropic_api_key') && entries[yk] && !entries[yk].review) {
