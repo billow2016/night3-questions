@@ -3,3 +3,7 @@ node_modules/
 *.log
 .DS_Store
 data.json
+data.json.bak
+users.json
+data_*.json
+ai-key.json
