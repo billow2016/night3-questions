@@ -42,6 +42,14 @@ body {
 }
 .header-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
 .header-btn.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+.acct-chip {
+  border: 1px solid var(--border); background: var(--bg);
+  color: var(--text-muted); border-radius: 999px; padding: 4px 10px;
+  font-size: 12px; font-family: var(--font); cursor: default; white-space: nowrap;
+}
+.acct-chip .chip-tag { color: var(--accent); font-weight: 700; margin-left: 4px; }
+.acct-chip.owner { cursor: pointer; border-color: var(--accent); color: var(--accent-dark); background: var(--accent-light); }
+.acct-chip.owner:hover { background: #f1e5c0; }
 .container { max-width: 680px; margin: 0 auto; padding: 24px 20px; }
 .context-bar {
   background: var(--card); border-radius: var(--radius); padding: 14px 18px;
@@ -135,10 +143,15 @@ body {
 .history-header h3 { font-size: 15px; color: var(--accent-dark); }
 .history-item {
   padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
-  border-radius: 8px; margin-bottom: 2px;
+  border-radius: 8px; margin-bottom: 2px; display: flex; align-items: center; gap: 8px;
 }
 .history-item:hover { background: var(--accent-light); }
 .history-item:last-child { border: none; }
+.history-del {
+  border: none; background: none; color: #c62828; font-size: 16px; line-height: 1;
+  padding: 6px 8px; border-radius: 6px; cursor: pointer; flex-shrink: 0; opacity: 0.6;
+}
+.history-del:hover { opacity: 1; background: rgba(198,40,40,0.08); }
 .history-item-date { font-size: 13px; font-weight: 600; color: var(--text); }
 .history-item-preview { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-item:last-child { border-bottom: none; }
@@ -291,9 +304,99 @@ body {
   .entry-card { padding: 14px; }
   .review-card { padding: 14px; }
 }
+
+/* Login */
+.login-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: var(--bg); display: none;
+  align-items: center; justify-content: center; padding: 24px;
+}
+.login-card {
+  width: 100%; max-width: 360px; background: var(--card);
+  border-radius: 16px; padding: 32px 28px; box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+  text-align: center;
+}
+.login-title { font-size: 22px; font-weight: 700; color: var(--text); }
+.login-title .accent { color: var(--accent); }
+.login-sub { font-size: 13px; color: var(--text-muted); margin: 6px 0 24px; }
+.login-input {
+  width: 100%; padding: 12px 14px; margin-bottom: 12px;
+  border: 1px solid var(--border); border-radius: 10px; font-size: 15px;
+  font-family: var(--font); color: var(--text); background: var(--bg);
+}
+.login-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(184,134,11,0.1); }
+.login-error { font-size: 13px; color: #c62828; margin-top: 12px; min-height: 18px; }
+.acct-head { display:flex; align-items:center; justify-content:space-between; }
+.acct-close { border:none; background:none; font-size:24px; color:var(--text-muted); cursor:pointer; line-height:1; }
+.acct-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); }
+.acct-row .phone { font-size:14px; font-weight:600; color:var(--text); }
+.acct-row .tag { font-size:11px; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:1px 6px; margin-left:6px; }
+.acct-row .del { border:none; background:none; color:#c62828; font-size:13px; cursor:pointer; padding:4px 6px; }
+.acct-empty { color:var(--text-muted); font-size:13px; padding:6px 0; }
+.acct-actions { display:flex; gap:2px; flex-shrink:0; }
 </style>
 </head>
 <body>
+
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-title">睡前三问<span class="accent"> · 9.5</span></div>
+    <div class="login-sub" id="loginSub">个人日记 · 请登录</div>
+    <input class="login-input" id="loginPhone" type="tel" placeholder="手机号" autocomplete="tel">
+    <input class="login-input" id="loginPassword" type="password" placeholder="密码" autocomplete="current-password">
+    <button class="btn-primary" id="loginBtn" onclick="doLogin()">登 录</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- 管理中心（主人）：成员账号 + AI Key + 修改我的密码 -->
+<div class="login-overlay" id="acctOverlay">
+  <div class="login-card" style="max-width:440px; text-align:left; max-height:90vh; overflow-y:auto;">
+    <div class="acct-head">
+      <div class="login-title" style="font-size:18px;">管理中心 <span style="font-weight:400;font-size:12px;color:var(--text-muted)">主人功能</span></div>
+      <button class="acct-close" onclick="closeAccounts()">&times;</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-top:4px">当前登录：<span id="acctCurMe"></span></div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin:16px 0 6px;">我的登录手机号 <span style="font-weight:400;font-size:11px;color:var(--text-muted)">当前：<span id="myCurPhone"></span></span></div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">注册时号码填错了可在此改。只改号码，日记数据原样保留。保存后旧号码立即失效，请用「新号码＋原密码」重新登录，请核对无误再保存。</div>
+    <input class="login-input" id="myNewPhone" type="tel" placeholder="输入正确的新手机号（纯数字）" autocomplete="off" style="margin-bottom:8px;">
+    <button class="btn-primary" onclick="changeMyPhone()">保存新手机号</button>
+
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin:14px 0 6px;">成员账号</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">各自日记互相独立。在成员那一行点「重置密码」或「删除」。</div>
+    <div id="acctList"></div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin:16px 0 6px;">添加成员账号</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">设置成员手机号与初始密码。</div>
+    <input class="login-input" id="acctPhone" type="tel" placeholder="成员手机号" autocomplete="off" style="margin-bottom:8px;">
+    <input class="login-input" id="acctPassword" type="password" placeholder="初始密码（至少6位）" autocomplete="new-password" style="margin-bottom:8px;">
+    <button class="btn-primary" onclick="addAccount()">添加成员账号</button>
+
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin:16px 0 6px;">AI 智能配置 <span style="font-weight:400;font-size:11px;color:var(--text-muted)">点评 &amp; 9.5 教练</span></div>
+    <div id="aiOwnerBox">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px" id="aiStatus"></div>
+      <input class="login-input" id="aiKeyInput" type="password" placeholder="粘贴新的 API Key（sk-...）" autocomplete="off" style="margin-bottom:8px;">
+      <input class="login-input" id="aiModelInput" type="text" placeholder="模型（可选，默认沿用当前）" autocomplete="off" style="margin-bottom:8px;">
+      <div class="settings-row" style="margin-bottom:4px">
+        <button class="btn-primary" onclick="saveAiConfig()">保存并生效</button>
+        <button class="btn-secondary" onclick="testAiKey()">测试连接</button>
+        <button class="btn-secondary" id="aiResetBtn" style="display:none" onclick="resetAiConfig()">恢复服务器默认</button>
+      </div>
+      <div class="login-error" id="aiResult" style="min-height:0;margin-top:6px"></div>
+      <div style="font-size:12px;color:var(--text-muted)">Key 保存在服务器，所有账号/设备刷新页面即生效。</div>
+    </div>
+    <div id="aiMemberNote" style="display:none;font-size:12px;color:var(--text-muted)">AI Key 由主人统一配置，自动对所有人生效。</div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin:16px 0 6px;">修改我的登录密码</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">当前账号 <span id="myPhoneLabel"></span>。修改需先验证当前密码。</div>
+    <input class="login-input" id="pwOld" type="password" placeholder="当前密码" autocomplete="current-password" style="margin-bottom:8px;">
+    <input class="login-input" id="pwNew" type="password" placeholder="新密码（至少6位）" autocomplete="new-password" style="margin-bottom:8px;">
+    <button class="btn-primary" onclick="changeMyPassword()">保存新密码</button>
+
+    <div class="login-error" id="acctError"></div>
+  </div>
+</div>
 
 <header class="app-header">
   <div class="header-inner">
@@ -301,6 +404,8 @@ body {
     <div class="header-actions">
       <button class="header-btn" id="btnHistory" onclick="toggleHistory()">日记</button>
       <button class="header-btn" onclick="goToday()">今天</button>
+      <button class="acct-chip" id="acctChip" onclick="toggleAccounts()" title="当前登录账号"></button>
+      <button class="header-btn" onclick="doLogout()">退出</button>
     </div>
   </div>
 </header>
@@ -374,6 +479,13 @@ body {
   <!-- History (outside entryDisplay) -->
   <div id="historyContainer" style="display:none"></div>
 
+  <!-- 管理中心入口（主人） -->
+  <div class="settings-section" id="acctEntrySection" style="margin-top:24px;display:none;border:1px solid var(--accent);">
+    <h4>管理中心 <span style="font-weight:400;font-size:12px">主人功能</span></h4>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">成员账号、AI Key、修改我的密码，都在这里集中管理。</div>
+    <button class="btn-primary" onclick="toggleAccounts()">打开管理中心</button>
+  </div>
+
   <!-- SETTINGS -->
   <div class="settings-section" style="margin-top:32px">
     <h4>数据管理</h4>
@@ -381,12 +493,11 @@ body {
       <button class="btn-secondary" onclick="exportData()">导出 JSON</button>
       <button class="btn-secondary" onclick="document.getElementById('importFile').click()">导入 JSON</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-      <button class="btn-secondary" onclick="clearAllData()">清空</button>
     </div>
     <div style="font-size:12px;color:var(--text-muted)" id="statusLine"></div>
     <div style="margin-top:6px;font-size:12px">
       <span class="sync-badge sync-offline" id="syncBadge">离线</span>
-      <span style="color:var(--text-muted)">数据自动备份至 data.json</span>
+      <span style="color:var(--text-muted)">数据自动备份至服务器（本账号私有，与其他账号隔离）</span>
     </div>
   </div>
 </div>
@@ -421,7 +532,7 @@ body {
 
 <script>
 // ==================== STATE ====================
-var STORAGE_KEY = 'night3_entries_v2';
+var STORAGE_KEY = 'night3_entries_v3_' + (window.__USER_PHONE__ || 'anon');
 var currentDate = new Date();
 var entries = {};
 var WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -772,12 +883,35 @@ function editEntry() {
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
+function serverDeleteEntries(keys) {
+  return fetch('/api/entries/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ keys: keys })
+  }).then(function(r) { return r.json(); }).catch(function() { return { ok: false }; });
+}
+
 function deleteEntry() {
-  if (!confirm('确定删除今天的记录吗？')) return;
-  delete entries[key(currentDate)];
-  save();
-  toast('已删除');
+  var k = key(currentDate);
+  var label = isToday(currentDate) ? '今天的记录' : (k + ' 的记录');
+  if (!confirm('确定删除 ' + label + ' 吗？（会同步删除服务器备份）')) return;
+  delete entries[k];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
   updateView();
+  serverDeleteEntries([k]);
+  toast('已删除');
+}
+
+function deleteHistoryDay(d) {
+  if (!entries[d]) return;
+  if (!confirm('确定删除 ' + d + ' 这一天的日记吗？（会同步删除服务器备份）')) return;
+  delete entries[d];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  serverDeleteEntries([d]);
+  if (key(currentDate) === d) { currentDate = new Date(); }
+  renderHistory();
+  updateView();
+  toast('已删除 ' + d);
 }
 
 // ==================== REVIEW ENGINE ====================
@@ -902,8 +1036,12 @@ function renderHistory() {
   } else {
     html += sorted.map(function(item){
       return '<div class="history-item" onclick="jumpDate(\''+item[0]+'\')">' +
-        '<div class="history-item-date">' + item[0] + '</div>' +
-        '<div class="history-item-preview">' + (item[1].learned ? item[1].learned.substring(0,60) : '(空)') + '</div></div>';
+        '<div style="flex:1;min-width:0">' +
+          '<div class="history-item-date">' + item[0] + '</div>' +
+          '<div class="history-item-preview">' + (item[1].learned ? item[1].learned.substring(0,60) : '(空)') + '</div>' +
+        '</div>' +
+        '<button class="history-del" onclick="event.stopPropagation();deleteHistoryDay(\''+item[0]+'\')" title="删除这一天">✕</button>' +
+        '</div>';
     }).join('');
   }
   html += '</div>';
@@ -930,12 +1068,6 @@ function importData(event) {
   };
   r.readAsText(file); event.target.value='';
 }
-function clearAllData() {
-  if (!confirm('确定清空所有数据吗？')) return;
-  if (!confirm('再次确认，不可恢复。')) return;
-  entries={}; save(); updateView(); toast('已清空');
-}
-
 // ==================== TOAST ====================
 function toast(msg) {
   var t=document.getElementById('toast');
@@ -950,12 +1082,265 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&chatOpen){toggleChat();}
 });
 
+// ==================== AUTH ====================
+var authMode = 'login'; // 'login' | 'register'
+function hideLogin() { document.getElementById('loginOverlay').style.display = 'none'; }
+
+function showLogin() {
+  // 首次使用（还没有任何账号）→ 显示“创建主人账号”；否则普通登录
+  if (window.__HAS_ACCOUNT__ === false) {
+    authMode = 'register';
+    document.getElementById('loginSub').textContent = '首次使用 · 请创建主人账号';
+    var b = document.getElementById('loginBtn');
+    b.textContent = '创建主人账号';
+    b.setAttribute('onclick', 'doRegister()');
+    document.getElementById('loginPassword').setAttribute('autocomplete', 'new-password');
+  } else {
+    authMode = 'login';
+    document.getElementById('loginSub').textContent = '个人日记 · 请登录';
+    var lb = document.getElementById('loginBtn');
+    lb.textContent = '登 录';
+    lb.setAttribute('onclick', 'doLogin()');
+    document.getElementById('loginPassword').setAttribute('autocomplete', 'current-password');
+  }
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('loginOverlay').style.display = 'flex';
+}
+
+function submitAuth(endpoint, successBtn) {
+  var phone = document.getElementById('loginPhone').value.trim();
+  var password = document.getElementById('loginPassword').value;
+  var err = document.getElementById('loginError');
+  if (!phone || !password) { err.textContent = '请输入手机号和密码'; return; }
+  var btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: phone, password: password })
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) { location.reload(); }
+    else { err.textContent = data.error || '失败，请重试'; btn.disabled = false; btn.textContent = successBtn; }
+  }).catch(function() { err.textContent = '网络错误，请重试'; btn.disabled = false; btn.textContent = successBtn; });
+}
+
+function doLogin() { submitAuth('/api/login', '登 录'); }
+function doRegister() { submitAuth('/api/register', '创建主人账号'); }
+
+function doLogout() {
+  fetch('/api/logout', { method: 'POST' }).then(function() { location.reload(); });
+}
+
+// ==================== 账号管理（主人） ====================
+function maskPhone(p) { return p && p.length >= 7 ? p.slice(0, 3) + '****' + p.slice(-4) : (p || ''); }
+
+function setupAccountChip() {
+  var phone = window.__USER_PHONE__ || '';
+  var owner = !!window.__IS_OWNER__;
+  var chip = document.getElementById('acctChip');
+  chip.innerHTML = maskPhone(phone) + (owner ? '<span class="chip-tag">主人</span>' : '');
+  if (owner) {
+    chip.classList.add('owner');
+    chip.setAttribute('onclick', 'toggleAccounts()');
+    chip.title = '当前登录：' + phone + '（主人）· 点击管理账号';
+  } else {
+    chip.setAttribute('onclick', 'toast(\'当前登录：\' + maskPhone(window.__USER_PHONE__))');
+    chip.title = '当前登录：' + phone;
+  }
+}
+
+function toggleAccounts() {
+  var o = document.getElementById('acctOverlay');
+  if (o.style.display === 'flex') { o.style.display = 'none'; return; }
+  o.style.display = 'flex';
+  document.getElementById('acctError').textContent = '';
+  document.getElementById('acctCurMe').textContent = maskPhone(window.__USER_PHONE__) + (window.__IS_OWNER__ ? '（主人）' : '');
+  document.getElementById('myPhoneLabel').textContent = maskPhone(window.__USER_PHONE__);
+  document.getElementById('myCurPhone').textContent = window.__USER_PHONE__ || '';
+  document.getElementById('myNewPhone').value = '';
+  document.getElementById('pwOld').value = '';
+  document.getElementById('pwNew').value = '';
+  document.getElementById('aiKeyInput').value = '';
+  document.getElementById('aiResult').textContent = '';
+  loadAccounts();
+  loadAiConfig();
+}
+function closeAccounts() { document.getElementById('acctOverlay').style.display = 'none'; }
+
+function loadAccounts() {
+  var listEl = document.getElementById('acctList');
+  fetch('/api/accounts').then(function(r) { return r.json(); }).then(function(d) {
+    if (!d.accounts) { listEl.innerHTML = '<div class="acct-empty">加载失败</div>'; return; }
+    if (d.accounts.length === 0) { listEl.innerHTML = '<div class="acct-empty">还没有账号</div>'; return; }
+    var html = '';
+    d.accounts.forEach(function(a) {
+      html += '<div class="acct-row">' +
+        '<span class="phone">' + a.phone + (a.admin ? '<span class="tag">主人</span>' : '') + '</span>' +
+        (a.admin ? '' : '<span class="acct-actions">' +
+          '<button class="del" onclick="resetMemberPw(\'' + a.phone + '\')">重置密码</button>' +
+          '<button class="del" onclick="removeAccount(\'' + a.phone + '\')">删除</button></span>') +
+        '</div>';
+    });
+    listEl.innerHTML = html;
+  }).catch(function() { listEl.innerHTML = '<div class="acct-empty">加载失败</div>'; });
+}
+
+function addAccount() {
+  var phone = document.getElementById('acctPhone').value.trim();
+  var password = document.getElementById('acctPassword').value;
+  var err = document.getElementById('acctError');
+  if (!phone || !password) { err.textContent = '请输入手机号和初始密码'; return; }
+  fetch('/api/account', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: phone, password: password })
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) {
+      document.getElementById('acctPhone').value = '';
+      document.getElementById('acctPassword').value = '';
+      err.textContent = '';
+      loadAccounts();
+    } else { err.textContent = data.error || '添加失败'; }
+  }).catch(function() { err.textContent = '网络错误，请重试'; });
+}
+
+function removeAccount(phone) {
+  if (!confirm('确定删除 ' + phone + ' 吗？该账号将无法再登录。')) return;
+  fetch('/api/account', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: phone })
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) loadAccounts();
+    else alert(data.error || '删除失败');
+  }).catch(function() { alert('网络错误'); });
+}
+
+function resetMemberPw(phone) {
+  var np = prompt('为 ' + phone + ' 设置新密码（至少 6 位）：');
+  if (np === null) return;
+  if (np.length < 6) { alert('密码至少 6 位'); return; }
+  fetch('/api/reset-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: phone, newPassword: np })
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) { alert('已重置 ' + phone + ' 的密码'); loadAccounts(); }
+    else alert(data.error || '重置失败');
+  }).catch(function() { alert('网络错误'); });
+}
+
+function changeMyPassword() {
+  var oldPw = document.getElementById('pwOld').value;
+  var newPw = document.getElementById('pwNew').value;
+  var err = document.getElementById('acctError');
+  if (!oldPw || !newPw) { err.textContent = '请填写当前密码和新密码'; return; }
+  if (newPw.length < 6) { err.textContent = '新密码至少 6 位'; return; }
+  fetch('/api/password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ oldPassword: oldPw, newPassword: newPw })
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) {
+      err.textContent = '';
+      alert('密码已修改，下次登录请用新密码');
+      document.getElementById('pwOld').value = '';
+      document.getElementById('pwNew').value = '';
+    }
+    else err.textContent = data.error || '修改失败';
+  }).catch(function() { err.textContent = '网络错误'; });
+}
+
+// ==================== 修改我的登录手机号（主人） ====================
+function changeMyPhone() {
+  var np = document.getElementById('myNewPhone').value.trim();
+  var err = document.getElementById('acctError');
+  if (!/^\d{5,20}$/.test(np)) { err.textContent = '请输入正确的手机号（纯数字）'; return; }
+  if (np === window.__USER_PHONE__) { err.textContent = '新手机号与当前相同'; return; }
+  if (!confirm('确认把主人登录手机号改为 ' + np + '？\n只改号码，日记数据原样保留。保存后旧号码立即失效，请用「新号码＋原密码」重新登录。')) return;
+  fetch('/api/phone', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ newPhone: np })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d.ok) { alert('已改为 ' + d.phone + '，日记已保留，请用新号码重新登录'); location.reload(); }
+    else err.textContent = d.error || '修改失败';
+  }).catch(function() { err.textContent = '网络错误'; });
+}
+
+// ==================== AI 配置（主人管理共享 Key） ====================
+var aiCurModel = '';
+function initAiSettings() {
+  var owner = !!window.__IS_OWNER__;
+  // 管理中心入口卡只对主人显示
+  var entry = document.getElementById('acctEntrySection');
+  if (entry) entry.style.display = owner ? '' : 'none';
+  if (owner) loadAiConfig();
+}
+function aiMsg(t, isErr) {
+  var el = document.getElementById('aiResult');
+  el.textContent = t || '';
+  el.style.color = isErr ? '#c62828' : '#2e7d32';
+}
+function loadAiConfig() {
+  fetch('/api/ai-config').then(function(r) { return r.json(); }).then(function(d) {
+    aiCurModel = d.model || '';
+    var s = document.getElementById('aiStatus');
+    if (!d.keySet) s.textContent = '当前：服务器未配置可用的 API Key，AI 暂时不可用';
+    else s.innerHTML = '当前：' + (d.hasCustom ? '页面自定义 Key' : '服务器默认 Key') + ' · 模型 ' + esc(d.model || '默认');
+    document.getElementById('aiResetBtn').style.display = d.hasCustom ? '' : 'none';
+    var m = document.getElementById('aiModelInput');
+    m.placeholder = aiCurModel ? ('模型（当前：' + aiCurModel + '，可留空）') : '模型（可选）';
+  }).catch(function() { document.getElementById('aiStatus').textContent = '读取状态失败'; });
+}
+function saveAiConfig() {
+  var key = document.getElementById('aiKeyInput').value.trim();
+  var model = document.getElementById('aiModelInput').value.trim();
+  if (!key) { aiMsg('请粘贴新的 API Key', true); return; }
+  if (key.length < 8) { aiMsg('Key 太短，请检查是否复制完整', true); return; }
+  aiMsg('正在保存...');
+  fetch('/api/ai-config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ apiKey: key, model: model || undefined })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d.ok) { aiMsg('已保存'); toast('AI 配置已更新，刷新后生效'); setTimeout(function() { location.reload(); }, 600); }
+    else aiMsg(d.error || '保存失败', true);
+  }).catch(function() { aiMsg('网络错误，保存失败', true); });
+}
+function resetAiConfig() {
+  if (!confirm('恢复服务器默认 Key？将清除你在页面保存的自定义 Key。')) return;
+  fetch('/api/ai-config', { method: 'DELETE' }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d.ok) { aiMsg('已恢复默认'); toast('已恢复服务器默认，刷新中'); setTimeout(function() { location.reload(); }, 600); }
+    else aiMsg(d.error || '失败', true);
+  }).catch(function() { aiMsg('网络错误', true); });
+}
+function testAiKey() {
+  var key = document.getElementById('aiKeyInput').value.trim() || localStorage.getItem('anthropic_api_key');
+  var model = document.getElementById('aiModelInput').value.trim() || aiCurModel || localStorage.getItem('anthropic_model');
+  if (!key || key.length < 8) { aiMsg('请先输入要测试的 API Key', true); return; }
+  var url = localStorage.getItem('anthropic_api_url') || 'https://api.anthropic.com/v1/messages';
+  aiMsg('正在测试连接...');
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: model || 'claude-sonnet-4-20250514', max_tokens: 5, messages: [{ role: 'user', content: 'ping' }] })
+  }).then(function(r) {
+    if (r.ok) return 'OK';
+    return r.text().catch(function() { return ''; }).then(function(t) { throw new Error('HTTP ' + r.status + ' ' + t.substring(0, 160)); });
+  }).then(function() { aiMsg('✓ 连接正常，Key 有效（' + (model || '默认模型') + '）'); })
+    .catch(function(e) { aiMsg('连接失败：' + e.message, true); });
+}
+
 // ==================== INIT ====================
+function startApp() {
+setupAccountChip();
+initAiSettings();
 load();
 
-// Seed example data for yesterday (only if no data at all)
+// Seed example data for yesterday (owner only, when no data at all)
 var yk = fmt(new Date(Date.now() - 86400000));
-if (Object.keys(entries).length === 0) {
+if (Object.keys(entries).length === 0 && window.__IS_OWNER__) {
   if (!entries[yk]) {
     entries[yk] = {
       learned: '1、人脸比对协议沟通，对方最后总结代办事项这点很好\n2、开始跑步\n3、清晰的认识到，自己说话内容没有价值',
@@ -978,6 +1363,16 @@ if (localStorage.getItem('anthropic_api_key') && entries[yk] && !entries[yk].rev
   generateReview(true);
   currentDate = od;
   updateView();
+}
+}
+
+// Decide login vs app based on server-injected auth flag
+if (window.__AUTHED__) {
+  hideLogin();
+  startApp();
+} else {
+  showLogin();
+  document.getElementById('loginPhone').focus();
 }
 </script>
 <script>
